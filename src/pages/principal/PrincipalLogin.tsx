@@ -1,10 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { KeyRound, Eye, EyeOff, AlertTriangle, ChevronRight, Crown } from 'lucide-react'
-
-// ── Hardcoded principal credentials (frontend-only super access) ──────────────
-const PRINCIPAL_USER = 'principal'
-const PRINCIPAL_PASS = 'Principal@Apex#2026'
+import { principalLogin, hasPrincipalSession } from '@/lib/principal'
 
 export function PrincipalLogin() {
   const navigate = useNavigate()
@@ -18,7 +15,7 @@ export function PrincipalLogin() {
 
   useEffect(() => {
     // Redirect if already authenticated as principal
-    if (localStorage.getItem('apex_principal_session') === '1') {
+    if (hasPrincipalSession()) {
       navigate('/principal', { replace: true })
     }
     setParticles(Array.from({ length: 24 }, () => ({
@@ -36,17 +33,14 @@ export function PrincipalLogin() {
     setLoading(true)
     setError('')
 
-    setTimeout(() => {
-      if (username === PRINCIPAL_USER && password === PRINCIPAL_PASS) {
-        localStorage.setItem('apex_principal_session', '1')
-        navigate('/principal', { replace: true })
-      } else {
+    principalLogin(username, password)
+      .then(() => navigate('/principal', { replace: true }))
+      .catch(err => {
         setShake(true)
         setTimeout(() => setShake(false), 500)
-        setError('Invalid credentials. Access denied.')
+        setError(err instanceof Error ? err.message : 'Login failed.')
         setLoading(false)
-      }
-    }, 900)
+      })
   }
 
   return (

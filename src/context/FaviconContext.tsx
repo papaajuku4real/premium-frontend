@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { principalFetch } from '@/lib/principal'
 
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
-const PRINCIPAL_KEY = 'Principal@Apex#2026'
 
 interface FaviconContextValue {
   faviconUrl: string | null
@@ -31,20 +31,12 @@ export function FaviconProvider({ children }: { children: ReactNode }) {
 
   function updateFavicon(dataUrl: string) {
     setFaviconUrl(dataUrl)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { platform_favicon: dataUrl } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { platform_favicon: dataUrl } }).catch(() => {})
   }
 
   function resetFavicon() {
     setFaviconUrl(null)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { platform_favicon: '' } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { platform_favicon: '' } }).catch(() => {})
   }
 
   return (

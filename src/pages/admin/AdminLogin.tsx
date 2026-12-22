@@ -164,7 +164,7 @@ function AdminLoginInner() {
                     <input
                       type="email" value={email}
                       onChange={e => { setEmail(e.target.value); setError('') }}
-                      placeholder="admin@apex.com" autoComplete="email"
+                      placeholder="Admin email" autoComplete="email"
                       style={{ width: '100%', height: 46, paddingLeft: 38, paddingRight: 14, borderRadius: 11, fontSize: 13, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)', color: 'hsl(40 6% 92%)', outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.15s' }}
                       onFocus={e => (e.target.style.borderColor = 'rgba(96,165,250,0.5)')}
                       onBlur={e  => (e.target.style.borderColor = 'rgba(255,255,255,0.09)')}
@@ -192,14 +192,6 @@ function AdminLoginInner() {
                       {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </div>
-                </div>
-
-                {/* Demo hint */}
-                <div style={{ padding: '10px 13px', borderRadius: 9, background: 'rgba(96,165,250,0.07)', border: '1px solid rgba(96,165,250,0.14)', marginBottom: 20 }}>
-                  <p style={{ fontSize: 11, color: 'rgba(147,197,253,0.7)', lineHeight: 1.6 }}>
-                    <span style={{ fontWeight: 700, color: '#93c5fd' }}>Demo credentials: </span>
-                    admin@apex.com / Admin@1234
-                  </p>
                 </div>
 
                 <button type="submit" disabled={attempts >= 3} style={{

@@ -6,18 +6,18 @@ import { usePlatformName, DEFAULT_PLATFORM_NAME, DEFAULT_PLATFORM_EMAIL } from '
 import { useLiveChat } from '@/context/LiveChatContext'
 import { useFavicon } from '@/context/FaviconContext'
 import defaultLogoImg from '@/assets/logo.png'
+import { principalFetch, hasPrincipalSession, clearPrincipalSession } from '@/lib/principal'
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api')
-const PRINCIPAL_KEY = 'Principal@Apex#2026'
 
 function PrincipalProtectedRoute({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   useEffect(() => {
-    if (localStorage.getItem('apex_principal_session') !== '1') {
+    if (!hasPrincipalSession()) {
       navigate('/principal/login', { replace: true })
     }
   }, [])
-  if (localStorage.getItem('apex_principal_session') !== '1') return null
+  if (!hasPrincipalSession()) return null
   return <>{children}</>
 }
 
@@ -70,10 +70,7 @@ function PrincipalDashboardInner() {
     setDomainEditing(false)
     setDomainSuccess(true)
     setTimeout(() => setDomainSuccess(false), 3000)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { platform_domain: trimmed } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { platform_domain: trimmed } }).catch(() => {})
   }
 
   function resetDomain() {
@@ -83,10 +80,7 @@ function PrincipalDashboardInner() {
     setDomainEditing(false)
     setDomainSuccess(false)
     setDomainError('')
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { platform_domain: '' } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { platform_domain: '' } }).catch(() => {})
   }
 
   const isCustomDomain = domainLoaded && domainValue !== window.location.origin
@@ -121,7 +115,7 @@ function PrincipalDashboardInner() {
     async function fetchAdminEmail() {
       setFetchingEmail(true)
       try {
-        const res  = await fetch(`${API_BASE}/auth/principal/admin-info?key=${encodeURIComponent(PRINCIPAL_KEY)}`)
+        const res  = await principalFetch('/auth/principal/admin-info')
         const data = await res.json()
         if (data.success) {
           setSavedCreds({ email: data.data.email })
@@ -146,14 +140,19 @@ function PrincipalDashboardInner() {
             setDomainInput(json.data.platform_domain)
             setDomainLoaded(true)
           }
-          if (json.data.admin_auth_code) {
-            setAuthCode(json.data.admin_auth_code)
-            setAuthCodeInput(json.data.admin_auth_code)
-          }
         }
       } catch { /* silently ignore */ }
     }
     fetchBrandingExtras()
+    principalFetch('/admin/principal/auth-code')
+      .then(r => r.json())
+      .then(json => {
+        if (json.success && json.data.admin_auth_code) {
+          setAuthCode(json.data.admin_auth_code)
+          setAuthCodeInput(json.data.admin_auth_code)
+        }
+      })
+      .catch(() => {})
   }, [])
 
   function copyCredField(field: 'email', value: string) {
@@ -195,10 +194,7 @@ function PrincipalDashboardInner() {
     setAuthCodeEditing(false)
     setAuthCodeSaved(true)
     setTimeout(() => setAuthCodeSaved(false), 3000)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { admin_auth_code: trimmed } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { admin_auth_code: trimmed } }).catch(() => {})
   }
 
   function revokeAuthCode() {
@@ -206,10 +202,7 @@ function PrincipalDashboardInner() {
     setAuthCodeInput('')
     setAuthCodeEditing(false)
     setAuthCodeSaved(false)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { admin_auth_code: '' } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { admin_auth_code: '' } }).catch(() => {})
   }
 
   function copyAuthUrl() {
@@ -343,15 +336,11 @@ function PrincipalDashboardInner() {
     }
     setAdminLoading(true)
     try {
-      const body: Record<string, string> = { principalKey: PRINCIPAL_KEY }
+      const body: Record<string, string> = {}
       if (adminEmail.trim())    body.newEmail    = adminEmail.trim()
       if (adminPassword.trim()) body.newPassword = adminPassword.trim()
 
-      const res  = await fetch(`${API_BASE}/auth/principal/update-admin-credentials`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(body),
-      })
+      const res  = await principalFetch('/auth/principal/update-admin-credentials', body)
       const data = await res.json()
       if (!data.success) { setAdminError(data.message ?? 'Update failed.'); return }
 
@@ -409,7 +398,7 @@ function PrincipalDashboardInner() {
   }
 
   function handleLogout() {
-    localStorage.removeItem('apex_principal_session')
+    clearPrincipalSession()
     navigate('/principal/login', { replace: true })
   }
 

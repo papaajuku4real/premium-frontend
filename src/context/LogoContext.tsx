@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import defaultLogoImg from '@/assets/logo.png'
+import { principalFetch } from '@/lib/principal'
 
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
-const PRINCIPAL_KEY = 'Principal@Apex#2026'
 
 type LogoContextType = {
   logoUrl: string
@@ -32,20 +32,12 @@ export function LogoProvider({ children }: { children: React.ReactNode }) {
 
   const updateLogo = (dataUrl: string) => {
     setLogoUrl(dataUrl)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { platform_logo: dataUrl } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { platform_logo: dataUrl } }).catch(() => {})
   }
 
   const resetLogo = () => {
     setLogoUrl(defaultLogoImg)
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { platform_logo: '' } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { platform_logo: '' } }).catch(() => {})
   }
 
   return (

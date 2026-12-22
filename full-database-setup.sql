@@ -423,22 +423,6 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
   "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
 
--- ─── SEED: Admin User ────────────────────────────────────────────────
--- Password: Admin@1234 (bcrypt hash)
-
-INSERT INTO "admins" ("id", "email", "password", "name", "role", "isActive", "createdAt", "updatedAt")
-VALUES (
-  'clseedadmin001',
-  'admin@apex.com',
-  '$2b$10$8KzaNdKIMyOkASXDnbRce.cr8fy/RG.QPaOXfJKHSHMkz7RL3bXzO',
-  'Super Admin',
-  'SUPER_ADMIN',
-  true,
-  NOW(),
-  NOW()
-)
-ON CONFLICT ("email") DO NOTHING;
-
 -- ─── SEED: 6 USA Properties ─────────────────────────────────────────
 
 INSERT INTO "properties" ("id", "title", "address", "city", "country", "type", "price", "roi", "yieldPct", "beds", "baths", "area", "description", "imageUrl", "gallery", "tags", "rating", "reviews", "featured", "isListed", "status", "createdAt", "updatedAt")
@@ -452,6 +436,6 @@ VALUES
 ON CONFLICT ("id") DO NOTHING;
 
 -- ═══════════════════════════════════════════════════════════════════════
--- DONE! All tables, enums, admin user, and properties created.
--- Admin login: admin@apex.com / Admin@1234
+-- DONE! All tables, enums, and properties created.
+-- Admin accounts are created by the backend from environment variables.
 -- ═══════════════════════════════════════════════════════════════════════

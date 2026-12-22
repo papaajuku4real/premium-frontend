@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { principalFetch } from '@/lib/principal'
 
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
-const PRINCIPAL_KEY = 'Principal@Apex#2026'
 
 type LiveChatContextType = {
   liveChatScript: string
@@ -30,11 +30,7 @@ export function LiveChatProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const saveToDB = (script: string) => {
-    fetch(`${API_BASE}/admin/principal/branding`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ principalKey: PRINCIPAL_KEY, settings: { livechat_script: script } }),
-    }).catch(() => {})
+    principalFetch('/admin/principal/branding', { settings: { livechat_script: script } }).catch(() => {})
   }
 
   const updateLiveChatScript = (code: string) => {
