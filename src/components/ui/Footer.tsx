@@ -6,14 +6,12 @@ const API = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
 export function Footer() {
   const { platformName, platformEmail } = usePlatformName()
   const [cookieDismissed, setCookieDismissed] = useState(false)
-  const [phone,   setPhone]   = useState('+1 (312) 741-9643')
   const [address, setAddress] = useState('123 Finance St, New York, NY 10001')
 
   useEffect(() => {
     fetch(`${API}/admin/public/contact`)
       .then(r => r.json())
       .then(res => {
-        if (res?.data?.platform_phone)   setPhone(res.data.platform_phone)
         if (res?.data?.platform_address) setAddress(res.data.platform_address)
       })
       .catch(() => {/* keep defaults */})
@@ -75,12 +73,7 @@ export function Footer() {
               </li>
               <li className="text-muted-foreground text-sm">
                 Phone:{' '}
-                <a
-                  href={`tel:${phone.replace(/[\s()\-]/g, '')}`}
-                  className="text-primary-gradient hover:opacity-80 transition-opacity"
-                >
-                  {phone}
-                </a>
+                <span className="text-primary-gradient">VIP ONLY</span>
               </li>
             </ul>
           </div>

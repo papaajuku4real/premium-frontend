@@ -3,7 +3,7 @@ import { principalFetch } from '@/lib/principal'
 
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
 
-const DEFAULT_NAME  = 'Tradaxion Markets'
+const DEFAULT_NAME  = 'PremiumFX TrustProfit'
 const DEFAULT_EMAIL = 'support@premiumfxtrustprofit.com'
 
 type PlatformSettingsContextType = {

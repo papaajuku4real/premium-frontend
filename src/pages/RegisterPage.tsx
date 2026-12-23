@@ -106,7 +106,7 @@ export function RegisterPage() {
               Create your account
             </h1>
             <p className="text-muted-foreground text-sm">
-              Join Tradaxion Markets and start trading smarter.
+              Join PremiumFX TrustProfit and start trading smarter.
             </p>
           </div>
 
